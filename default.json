@@ -1,0 +1,110 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Shared preset: one weekly PR with every non-major update, auto-merged by Renovate once all status checks pass; majors as separate PRs for review; security fixes at any time.",
+  "extends": [
+    "config:recommended",
+    ":semanticCommits"
+  ],
+  "timezone": "Europe/Stockholm",
+  "schedule": [
+    "* 0-5 * * 6"
+  ],
+  "prConcurrentLimit": 5,
+  "prHourlyLimit": 2,
+  "labels": [
+    "dependencies"
+  ],
+  "dependencyDashboard": {
+    "enabled": true,
+    "osvVulnerabilitySummary": "unresolved"
+  },
+  "platformCommit": "enabled",
+  "automerge": false,
+  "automergeType": "pr",
+  "automergeStrategy": "squash",
+  "platformAutomerge": false,
+  "internalChecksFilter": "strict",
+  "postUpdateOptions": [
+    "gomodTidy"
+  ],
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "schedule": [
+      "at any time"
+    ],
+    "labels": [
+      "dependencies",
+      "security"
+    ]
+  },
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": [
+      "* 0-5 1 * *"
+    ],
+    "automerge": true
+  },
+  "packageRules": [
+    {
+      "description": "Every non-major update (npm/bun, Go modules, Dockerfile, compose, GitHub Actions) in one weekly PR. Renovate merges it itself (platformAutomerge off) only after all status checks are green.",
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "pin",
+        "pinDigest",
+        "digest"
+      ],
+      "groupName": "all non-major dependencies",
+      "groupSlug": "all-non-major",
+      "automerge": true,
+      "prPriority": 5
+    },
+    {
+      "description": "Majors: one PR per package (or per monorepo), never auto-merged.",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "addLabels": [
+        "major"
+      ],
+      "automerge": false,
+      "prPriority": -1
+    },
+    {
+      "description": "0.x minor bumps are breaking under semver: treat them like majors.",
+      "matchDatasources": [
+        "npm"
+      ],
+      "matchCurrentVersion": "/^0\\./",
+      "matchUpdateTypes": [
+        "minor"
+      ],
+      "groupName": null,
+      "addLabels": [
+        "major"
+      ],
+      "automerge": false,
+      "prPriority": -1
+    },
+    {
+      "description": "Pre-release pins (rc, beta, nightly) move in their own PR for review.",
+      "matchDatasources": [
+        "npm"
+      ],
+      "matchCurrentVersion": "/^v?\\d+\\.\\d+\\.\\d+-/",
+      "groupName": null,
+      "addLabels": [
+        "prerelease"
+      ],
+      "automerge": false
+    },
+    {
+      "description": "Skip freshly published npm releases for three days (time to catch a compromised publish).",
+      "matchDatasources": [
+        "npm"
+      ],
+      "minimumReleaseAge": "3 days"
+    }
+  ]
+}
